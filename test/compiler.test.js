@@ -92,34 +92,25 @@ describe('WebVTT compiler', () => {
       .should.not.throw(compilerError, /identifier value/);
   });
 
-  it('should compile null identifier', () => {
-    (() => {
-      compile({
-        cues: [{
-          end: 1,
-          identifier: null,
-          start: 0,
-          styles: '',
-          text: 'Hello world!'
-        }], valid: true
-      });
-    })
-      .should.not.throw(compilerError, /identifier value/);
+  it('should omit the identifier line for null', () => {
+    const cue = { identifier: null, start: 0, end: 1, styles: '', text: 'A' };
+    compile({ valid: true, cues: [cue] })
+      .should.equal('WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nA\n');
   });
 
-  it('should compile numeric identifier', () => {
-    (() => {
-      compile({
-        cues: [{
-          end: 1,
-          identifier: 1,
-          start: 0,
-          styles: '',
-          text: 'Hello world!'
-        }], valid: true
-      });
-    })
-      .should.not.throw(compilerError, /identifier value/);
+  it('should serialize numeric identifiers including zero', () => {
+    const cues = [0, 12].map((identifier, start) => ({
+      identifier,
+      start,
+      end: start + 1,
+      styles: '',
+      text: 'A'
+    }));
+    const expected = [
+      'WEBVTT', '', '0', '00:00:00.000 --> 00:00:01.000', 'A',
+      '', '12', '00:00:01.000 --> 00:00:02.000', 'A', ''
+    ].join('\n');
+    compile({ valid: true, cues }).should.equal(expected);
   });
 
   it('should not compile object cue', () => {
