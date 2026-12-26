@@ -338,6 +338,21 @@ Det är inte varmt.
     compile(input).should.equal(output);
   });
 
+  it('should truncate fractions just below a whole second', () => {
+    const input = {
+      valid: true,
+      cues: [{
+        identifier: '',
+        start: 1.99999,
+        end: 3599.99999,
+        styles: '',
+        text: '[Bell]'
+      }]
+    };
+
+    compile(input).should.include('00:00:01.999 --> 00:59:59.999');
+  });
+
   it('should compile string start and end times', () => {
     (() => {
       compile({
