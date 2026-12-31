@@ -74,6 +74,32 @@ a`;
       .should.throw(parserError, /Invalid cue timestamp/);
   });
 
+  it('should fail parsing timestamps with extra text', () => {
+    const timings = [
+      'bad00:00.000 --> 00:01.000',
+      '00:00.000tail --> 00:01.000',
+      '00:00.000 --> 00:01.000tail'
+    ];
+
+    timings.forEach(timing => {
+      const input = `WEBVTT\n\n${timing}\na`;
+      (() => { parse(input); })
+        .should.throw(parserError, /Invalid cue timestamp/);
+    });
+  });
+
+  it('should preserve timestamps surrounded by spaces and cue settings', () => {
+    const input = `WEBVTT
+
+00:00.000   -->  00:01.000 align:start
+A`;
+
+    const cue = parse(input).cues[0];
+    cue.start.should.equal(0);
+    cue.end.should.equal(1);
+    cue.styles.should.equal('align:start');
+  });
+
   it('should fail parsing cue with no min in timestamp', () => {
     const input = `WEBVTT
 
@@ -425,8 +451,9 @@ Text Position: 5%
     const result = parse(input, options);
 
     result.should.have.property('valid').be.false;
-    result.errors.length.should.equal(1);
+    result.errors.length.should.equal(2);
     result.errors[0].message.should.equal('Invalid cue timestamp (cue #14)');
+    result.errors[1].message.should.equal('Invalid cue timestamp (cue #15)');
   });
 
   it('should parse cue w/o round-off', () => {
