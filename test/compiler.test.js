@@ -470,7 +470,7 @@ Hello world
     const output = `WEBVTT
 Kind: captions
 Language: en
-X-TIMESTAMP-MAP=LOCAL: 00:00:00.000,MPEGTS:0
+X-TIMESTAMP-MAP=LOCAL:00:00:00.000,MPEGTS:0
 
 1
 00:02:15.001 --> 00:02:20.000
@@ -478,6 +478,18 @@ Hello world
 `;
 
     compile(input).should.equal(output);
+  });
+
+  it('should round-trip timestamp maps without adding spaces', () => {
+    const input = `WEBVTT
+Kind: captions
+X-TIMESTAMP-MAP=MPEGTS:183750,LOCAL:00:00:00.000
+
+00:00:00.000 --> 00:00:01.000
+Example
+`;
+
+    compile(parse(input, { meta: true })).should.equal(input);
   });
 
   it('should not compile non-object metadata', () => {
